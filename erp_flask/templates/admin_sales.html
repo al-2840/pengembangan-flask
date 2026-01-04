@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Admin - Sales{% endblock %}
+{% block content %}
+<h2>Daftar Transaksi Penjualan</h2>
+
+<table>
+  <tr>
+    <th>No</th><th>ID</th><th>Tanggal</th><th>Kasir</th>
+    <th>Items</th><th>Total</th><th>Metode Pembayaran</th><th>Aksi</th>
+  </tr>
+  {% for sale in sales %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td>{{ sale.sale_id }}</td>
+    <td>{{ sale.date }}</td>
+    <td>{{ sale.cashier }}</td>
+    <td>
+      {% for mid, qty in sale.items %}
+        {{ inventory[mid].name if mid in inventory else mid }} x{{ qty }};
+      {% endfor %}
+    </td>
+    <td>{{ sale.total }}</td>
+    <td>{{ sale.payment_method if sale.payment_method else "-" }}</td>
+    <td>
+      <!-- Form hapus -->
+      <form method="POST" style="display:inline;">
+        <input type="hidden" name="idx" value="{{ loop.index0 }}">
+        <input type="hidden" name="action" value="hapus">
+        <button type="submit">Hapus</button>
+      </form>
+      <!-- Form edit -->
+      <form method="POST" style="display:inline;">
+        <input type="hidden" name="idx" value="{{ loop.index0 }}">
+        <input type="hidden" name="action" value="edit">
+        <input type="text" name="payment" placeholder="Metode baru">
+        <input type="number" name="total" placeholder="Total baru">
+        <button type="submit">Edit</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

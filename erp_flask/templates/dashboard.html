@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+{% if mode == "role" %}
+  <h2>Dashboard - Role: {{ role|capitalize }}</h2>
+    <ul>
+        {% if role == "admin" %}
+            <li><a href="/inventory/list">Inventaris</a></li>
+            <li><a href="/employee/list">Karyawan</a></li>
+            <li><a href="/account/list">Akun</a></li>
+            <li><a href="/warehouse/list">Gudang</a></li>
+            <li><a href="/rental/list">Rental</a></li>
+            <li><a href="/service/list">Service</a></li>
+            <li><a href="/sales/stock">Penjualan</a></li>
+            <li><a href="/food/menu">Pesan Makanan</a></li>
+        {% elif role == "kasir" %}
+            <li><a href="/sales/transaction">Transaksi Penjualan</a></li>
+            <li><a href="/sales/history">Riwayat Penjualan</a></li>
+        {% elif role == "service" %}
+            <li><a href="/service/list">Daftar Service</a></li>
+        {% elif role == "rental" %}
+            <li><a href="/rental/list">Daftar Rental</a></li>
+        {% elif role == "dapur" %}
+            <li><a href="/food/menu">Menu Makanan</a></li>
+            <li><a href="/food/order">Pesanan</a></li>
+        {% elif role == "gudang" %}
+            <li><a href="/inventory/list">Inventaris</a></li>
+            <li><a href="/warehouse/list">Gudang</a></li>
+        {% endif %}
+    </ul>
+
+{% elif mode == "admin" %}
+  <h2>Dashboard Admin</h2>
+  <h3>Kondisi Stok Barang</h3>
+  {% if low_inventory %}
+  <table><tr><th>Nama</th><th>Stok</th><th>Gudang</th></tr>
+  {% for it in low_inventory %}
+  <tr><td>{{ it.name }}</td><td>{{ it.total }}</td><td>{{ ", ".join(it.warehouses) }}</td></tr>
+  {% endfor %}</table>
+  {% else %}<p>Semua stok barang aman</p>{% endif %}
+
+  <h3>Kondisi Stok Menu</h3>
+  {% if low_menu %}
+  <table><tr><th>Menu</th><th>Stok</th></tr>
+  {% for m in low_menu %}<tr><td>{{ m.name }}</td><td>{{ m.stock }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>Semua stok menu aman</p>{% endif %}
+
+  <h3>Ringkasan Transaksi</h3>
+    <table>
+    <tr><td>Penjualan Barang</td><td>{{ summary.sales[0] }}</td><td>{{ format_rupiah(summary.sales[1]) }}</td></tr>
+    <tr><td>Service Lokomotif</td><td>{{ summary.service[0] }}</td><td>{{ format_rupiah(summary.service[1]) }}</td></tr>
+    <tr><td>Pemesanan Makanan</td><td>{{ summary.food[0] }}</td><td>{{ format_rupiah(summary.food[1]) }}</td></tr>
+    <tr><td>Rental Lokomotif</td><td>{{ summary.rental[0] }}</td><td>{{ format_rupiah(summary.rental[1]) }}</td></tr>
+    <tr><td><b>TOTAL SEMUA</b></td><td>-</td><td><b>{{ format_rupiah(summary.grand_total) }}</b></td></tr>
+    </table>
+
+  <h3>Laporan Karyawan & Akun</h3>
+    <table><tr><th>ID</th><th>Nama</th><th>Role</th><th>Username</th><th>Role Akun</th></tr>
+      {% for l in laporan %}
+        <tr><td>{{ l.id }}</td><td>{{ l.name }}</td><td>{{ l.role }}</td><td>{{ l.username }}</td><td>{{ l.role_akun }}</td></tr>
+      {% endfor %}
+    </table>
+
+  <h3>Barang Terlaris</h3>
+    <ul>{% for nm,qty in counter.items() %}<li>{{ nm }}: {{ qty }} unit</li>{% endfor %}</ul>
+
+  <h3>Menu Favorit</h3>
+    <ul>{% for nm,qty in food_count.items() %}<li>{{ nm }}: {{ qty }} porsi</li>{% endfor %}</ul>
+
+  <h3>Sparepart Terpakai</h3>
+    {% if parts_summary %}
+      <table><tr><th>Sparepart</th><th>Jumlah</th></tr>
+    {% for part,count in parts_summary.items() %}<tr><td>{{ part }}</td><td>{{ count }}</td></tr>{% endfor %}
+      </table>
+    {% else %}<p>Belum ada sparepart terpakai</p>{% endif %}
+
+{% elif mode == "kasir" %}
+  <h2>Dashboard Kasir</h2>
+    <p>Total Penjualan: {{ format_rupiah(total_sales) }}</p>
+    <p>Jumlah Transaksi: {{ sales_count }}</p>
+    <h3>Barang Terjual</h3>
+      <ul>
+      {% for nm, qty in counter.items() %}
+        <li>{{ nm }}: {{ qty }} unit</li>
+      {% endfor %}
+      </ul>
+
+{% elif mode == "service" %}
+  <h2>Dashboard Service</h2>
+    <p>Total Service: {{ format_rupiah(total_service) }}</p>
+    <p>Jumlah Service: {{ service_count }}</p>
+    <h3>Lokomotif Diservis</h3>
+      <ul>
+      {% for nm, qty in lokomotif_count.items() %}
+        <li>{{ nm }}: {{ qty }} kali</li>
+      {% endfor %}
+      </ul>
+
+{% elif mode == "rental" %}
+  <h2>Dashboard Rental</h2>
+    <p>Total Rental: {{ format_rupiah(total_rental) }}</p>
+    <p>Jumlah Rental: {{ rental_count }}</p>
+    <p>Aktif: {{ active }} | Selesai: {{ selesai }}</p>
+    <h3>Lokomotif Disewa</h3>
+    <ul>
+    {% for nm, qty in rental_count_map.items() %}
+      <li>{{ nm }}: {{ qty }} kali</li>
+    {% endfor %}
+    </ul>
+
+{% elif mode == "dapur" %}
+  <h2>Dashboard Dapur</h2>
+    <p>Total Pesanan Makanan: {{ format_rupiah(total_food) }}</p>
+    <p>Jumlah Pesanan: {{ food_orders }}</p>
+    <h3>Menu Favorit</h3>
+    <ul>
+    {% for nm, qty in food_count.items() %}
+      <li>{{ nm }}: {{ qty }} porsi</li>
+    {% endfor %}
+    </ul>
+
+{% elif mode == "gudang" %}
+  <h2>Dashboard Gudang</h2>
+    <p>Jumlah gudang: {{ total_warehouses }}</p>
+    {% if warehouses %}
+      {% for wid, wh in warehouses.items() %}
+        <h3>Gudang {{ wh.id }} - {{ wh.name }} (Alamat: {{ wh.address }})</h3>
+        {% if wh.items %}
+          <table>
+            <tr><th>ID</th><th>Nama Barang</th><th>Jumlah</th><th>Harga</th><th>Status</th><th>Total</th></tr>
+            {% for it in wh.items %}
+            <tr>
+              <td>{{ it.id }}</td>
+              <td>{{ it.name }}</td>
+              <td>{{ it.qty }}</td>
+              <td>{{ format_rupiah(it.price) }}</td>
+              <td>{{ it.status }}</td>
+              <td>{{ format_rupiah(it.subtotal) }}</td>
+            </tr>
+            {% endfor %}
+            <tr>
+              <td colspan="5"><strong>TOTAL NILAI STOK</strong></td>
+              <td><strong>{{ format_rupiah(wh.total) }}</strong></td>
+            </tr>
+          </table>
+        {% else %}
+          <p><em>Tidak ada stok barang di gudang ini</em></p>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <p><em>Belum ada gudang terdaftar</em></p>
+{% endif %}
+
+{% elif mode == "summary" %}
+  <h2>Dashboard Ringkasan</h2>
+    <nav>
+      <a href="{{ url_for('dashboard_summary') }}">📊 Ringkasan</a> |
+      <a href="{{ url_for('dashboard_admin') }}">🛠 Admin</a> |
+      <a href="{{ url_for('dashboard_kasir') }}">💰 Kasir</a> |
+      <a href="{{ url_for('dashboard_service') }}">🚂 Service</a> |
+      <a href="{{ url_for('dashboard_rental') }}">🚆 Rental</a> |
+      <a href="{{ url_for('dashboard_dapur') }}">🍽 Dapur</a> |
+      <a href="{{ url_for('dashboard_gudang') }}">📦 Gudang</a> |
+      <a href="{{ url_for('dashboard_top') }}">⭐ Top</a>
+    </nav>
+    <hr>
+
+  <h3>Ringkasan Transaksi</h3>
+    <table>
+      <tr><th>Transaksi</th><th>Jumlah</th><th>Total</th></tr>
+      <tr><td>Penjualan Barang</td><td>{{ summary.sales_count }}</td><td>{{ format_rupiah(summary.sales_total) }}</td></tr>
+      <tr><td>Service Lokomotif</td><td>{{ summary.service_count }}</td><td>{{ format_rupiah(summary.service_total) }}</td></tr>
+      <tr><td>Pemesanan Makanan</td><td>{{ summary.food_count }}</td><td>{{ format_rupiah(summary.food_total) }}</td></tr>
+      <tr><td>Rental Lokomotif</td><td>{{ summary.rental_count }}</td><td>{{ format_rupiah(summary.rental_total) }}</td></tr>
+      <tr><td><strong>TOTAL SEMUA</strong></td><td>-</td><td><strong>{{ format_rupiah(summary.grand_total) }}</strong></td></tr>
+    </table>
+
+  <h3>Ringkasan Data</h3>
+    <ul>
+      <li>Inventaris: {{ summary.inventory_count }} barang</li>
+      <li>Karyawan: {{ summary.employee_count }} orang</li>
+      <li>Lokomotif: {{ summary.lokomotif_count }} unit</li>
+      <li>Menu: {{ summary.menu_count }} item</li>
+      <li>Gudang: {{ summary.warehouse_count }} lokasi</li>
+    </ul>
+
+{% elif mode == "top" %}
+  <h2>📊 Dashboard Laporan Detail</h2>
+
+  <!-- Barang Terlaris -->
+  <h3>Barang Terlaris</h3>
+  {% if barang %}
+  <table>
+    <tr><th>Nama Barang</th><th>Jumlah Terjual</th></tr>
+    {% for nm, qty in barang %}
+    <tr>
+      <td>{{ nm }}</td>
+      <td>{{ qty }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p><em>Belum ada data barang terlaris</em></p>
+  {% endif %}
+
+  <!-- Lokomotif Terlaris -->
+  <h3>Lokomotif Terlaris (Diservis)</h3>
+  {% if lokomotif %}
+  <table>
+    <tr><th>Nama Lokomotif</th><th>Jumlah Servis</th></tr>
+    {% for nm, qty in lokomotif %}
+    <tr>
+      <td>{{ nm }}</td>
+      <td>{{ qty }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p><em>Belum ada data lokomotif terlaris</em></p>
+  {% endif %}
+
+  <!-- Menu Favorit -->
+  <h3>Menu Favorit</h3>
+  {% if menu %}
+  <table>
+    <tr><th>Nama Menu</th><th>Jumlah Pesanan</th></tr>
+    {% for nm, qty in menu %}
+    <tr>
+      <td>{{ nm }}</td>
+      <td>{{ qty }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p><em>Belum ada data menu favorit</em></p>
+  {% endif %}
+{% endif %}
+
+{% endblock %} 

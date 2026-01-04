@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Admin - Rentals{% endblock %}
+{% block content %}
+<h2>Daftar Rental Lokomotif</h2>
+
+<table>
+  <tr>
+    <th>No</th><th>Lokomotif</th><th>Customer</th>
+    <th>Durasi (hari)</th><th>Total Fee</th><th>Status</th><th>Aksi</th>
+  </tr>
+  {% for r in rentals %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td>{{ lokomotif[r.lokomotif_id].name if r.lokomotif_id in lokomotif else r.lokomotif_id }}</td>
+    <td>{{ r.customer }}</td>
+    <td>{{ r.days }}</td>
+    <td>{{ r.total_fee }}</td>
+    <td>{{ lokomotif[r.lokomotif_id].status if r.lokomotif_id in lokomotif else "-" }}</td>
+    <td>
+      <!-- Form hapus -->
+      <form method="POST" style="display:inline;">
+        <input type="hidden" name="idx" value="{{ loop.index0 }}">
+        <input type="hidden" name="action" value="hapus">
+        <button type="submit">Hapus</button>
+      </form>
+      <!-- Form edit -->
+      <form method="POST" style="display:inline;">
+        <input type="hidden" name="idx" value="{{ loop.index0 }}">
+        <input type="hidden" name="action" value="edit">
+        <input type="number" name="days" placeholder="Durasi baru">
+        <input type="text" name="customer" placeholder="Customer baru">
+        <button type="submit">Edit</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

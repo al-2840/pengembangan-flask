@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Rental{% endblock %}
+{% block content %}
+<h2>Rental Lokomotif</h2>
+
+{% if mode == "list" %}
+  <h3>Daftar Rental</h3>
+  <table>
+    <tr><th>ID</th><th>Lokomotif</th><th>Pelanggan</th><th>Hari</th><th>Total</th><th>Status</th></tr>
+    {% for rid, rental in rentals.items() %}
+    <tr>
+      <td>{{ rid }}</td>
+      <td>{{ rental.lokomotif }}</td>
+      <td>{{ rental.customer }}</td>
+      <td>{{ rental.days }}</td>
+      <td>{{ rental.total }}</td>
+      <td>{{ rental.status }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+{% elif mode == "start" %}
+  <h3>Mulai Rental Lokomotif {{ lok.name }}</h3>
+  <form method="POST">
+    <label>Pelanggan:</label>
+    <input type="text" name="customer" required><br>
+
+    <label>Durasi (hari):</label>
+    <input type="number" name="days" required><br>
+
+    <p>Tarif per hari: {{ lok.rate_per_day }}</p>
+
+    <button type="submit">Mulai Rental</button>
+  </form>
+
+{% elif mode == "admin" %}
+  <h3>Admin - Daftar Rental</h3>
+  <table>
+    <tr><th>ID</th><th>Customer</th><th>Lokomotif</th><th>Durasi</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
+    {% for rid, r in rentals.items() %}
+    <tr>
+      <td>{{ rid }}</td>
+      <td>{{ r.customer }}</td>
+      <td>{{ r.lokomotif }}</td>
+      <td>{{ r.days }} hari</td>
+      <td>{{ r.total }}</td>
+      <td>{{ r.status }}</td>
+      <td>
+        <form method="POST" style="display:inline;">
+          <input type="hidden" name="rid" value="{{ rid }}">
+          <input type="hidden" name="action" value="hapus">
+          <button type="submit">Hapus</button>
+        </form>
+        <form method="POST" style="display:inline;">
+          <input type="hidden" name="rid" value="{{ rid }}">
+          <input type="hidden" name="action" value="edit">
+          <input type="number" name="days" placeholder="Durasi baru">
+          <input type="text" name="customer" placeholder="Customer baru">
+          <button type="submit">Edit</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+{% endif %}
+
+{% endblock %}

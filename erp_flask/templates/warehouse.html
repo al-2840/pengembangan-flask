@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if mode == "list" %}
+<h2>Daftar Warehouse</h2>
+<table border="1" cellpadding="5">
+  <tr>
+    <th>ID</th>
+    <th>Nama</th>
+    <th>Stok</th>
+    <th>Aksi</th>
+  </tr>
+  {% for wid, wh in warehouses.items() %}
+  <tr>
+    <td>{{ wid }}</td>
+    <td>{{ wh.name }}</td>
+    <td>
+      <ul>
+        {% for iid, data in wh.stock.items() %}
+          <li>{{ iid }} : {{ data.qty }}</li>
+        {% endfor %}
+      </ul>
+    </td>
+    <td>
+      <form action="{{ url_for('warehouse_delete', wid=wid) }}" method="post" style="display:inline;">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+<a href="{{ url_for('warehouse_add') }}">Tambah Warehouse</a> |
+<a href="{{ url_for('warehouse_transfer') }}">Transfer Stok</a>
+
+{% elif mode == "add" %}
+<h2>Tambah Warehouse</h2>
+<form method="post">
+  <label>Nama:</label><br>
+  <input type="text" name="name"><br>
+  <label>Alamat:</label><br>
+  <input type="text" name="address"><br><br>
+  <button type="submit">Simpan</button>
+</form>
+
+{% elif mode == "transfer" %}
+<h2>Transfer Stok</h2>
+<form method="post">
+  <label>Source Warehouse:</label>
+  <select name="source_id">
+    {% for wid, wh in warehouses.items() %}
+      <option value="{{ wid }}">{{ wh.name }}</option>
+    {% endfor %}
+  </select><br>
+
+  <label>Target Warehouse:</label>
+  <select name="target_id">
+    {% for wid, wh in warehouses.items() %}
+      <option value="{{ wid }}">{{ wh.name }}</option>
+    {% endfor %}
+  </select><br>
+
+  <label>Item:</label>
+  <select name="item_id">
+    {% for iid, inv in inventory.items() %}
+      <option value="{{ iid }}">{{ inv.name }}</option>
+    {% endfor %}
+  </select><br>
+
+  <label>Qty:</label>
+  <input type="number" name="qty"><br><br>
+
+  <button type="submit">Transfer</button>
+</form>
+{% endif %}
+
+{% endblock %}

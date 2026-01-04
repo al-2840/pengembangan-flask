@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Inventaris{% endblock %}
+{% block content %}
+
+{% if mode == "list" %}
+<h2>Daftar Inventaris</h2>
+<p><a href="{{ url_for('inventory_add') }}">➕ Tambah Barang</a></p>
+<table>
+  <tr><th>ID</th><th>Nama</th><th>Harga</th><th>Kategori</th><th>Stok</th><th>Gudang</th></tr>
+  {% for it in inventory %}
+  <tr>
+    <td>{{ it.item_id }}</td>
+    <td>{{ it.name }}</td>
+    <td>{{ it.price }}</td>
+    <td>{{ it.category }}</td>
+    <td>{{ it.confirmed_stock }}</td>
+    <td>
+      {% set gudang_list = [] %}
+      {% for wid, w in warehouses.items() %}
+        {% if it.item_id in w.stock %}
+          {% set _ = gudang_list.append(w.name) %}
+        {% endif %}
+      {% endfor %}
+      {{ ", ".join(gudang_list) if gudang_list else "-" }}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% elif mode == "add" %}
+<h2>Tambah Barang Inventaris</h2>
+<form method="POST">
+  <label>Nama:</label><input type="text" name="name" required><br>
+  <label>Harga:</label><input type="number" name="price" required><br>
+  <label>Kategori:</label>
+  <select name="category">
+    {% for c in categories %}
+      <option value="{{ c }}">{{ c }}</option>
+    {% endfor %}
+  </select><br>
+  <label>Stok Awal:</label><input type="number" name="stok" value="0"><br>
+  <button type="submit">Simpan</button>
+</form>
+
+{% elif mode == "transfer" %}
+<h2>Transfer Stok Antar Gudang</h2>
+<form method="POST">
+  <label>Pilih Barang:</label>
+  <select name="item_id">
+    {% for item in inventory %}
+      <option value="{{ item.item_id }}">{{ item.name }} ({{ item.confirmed_stock }} unit)</option>
+    {% endfor %}
+  </select><br>
+  <label>Dari Gudang:</label>
+  <select name="from_wh">
+    {% for wid, wh in warehouses.items() %}
+      <option value="{{ wid }}">{{ wh.name }}</option>
+    {% endfor %}
+  </select><br>
+  <label>Ke Gudang:</label>
+  <select name="to_wh">
+    {% for wid, wh in warehouses.items() %}
+      <option value="{{ wid }}">{{ wh.name }}</option>
+    {% endfor %}
+  </select><br>
+  <label>Jumlah:</label><input type="number" name="qty" min="1" required><br>
+  <button type="submit">Transfer</button>
+</form>
+
+{% elif mode == "adjust" %}
+<h2>Tambah/Kurangi Stok di Gudang</h2>
+<form method="POST">
+  <label>Pilih Barang:</label>
+  <select name="item_id">
+    {% for item in inventory %}
+      <option value="{{ item.item_id }}">{{ item.name }} ({{ item.confirmed_stock }} unit)</option>
+    {% endfor %}
+  </select><br>
+  <label>Pilih Gudang:</label>
+  <select name="warehouse_id">
+    {% for wid, wh in warehouses.items() %}
+      <option value="{{ wid }}">{{ wh.name }}</option>
+    {% endfor %}
+  </select><br>
+  <label>Delta Stok:</label><input type="number" name="delta" required><br>
+  <button type="submit">Update Stok</button>
+</form>
+
+{% elif mode == "logs" %}
+<h2>Riwayat Inventaris</h2>
+{% if logs %}
+<table>
+  <tr><th>Tanggal</th><th>Nama</th><th>Jumlah</th><th>Harga</th><th>Kategori</th><th>Aksi</th></tr>
+  {% for rec in logs %}
+  <tr>
+    <td>{{ rec.date }}</td>
+    <td>{{ rec.name }}</td>
+    <td>{{ rec.jumlah }}</td>
+    <td>{{ rec.harga }}</td>
+    <td>{{ rec.kategori }}</td>
+    <td>{{ rec.action }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p><em>Belum ada riwayat inventaris</em></p>
+{% endif %}
+
+{% elif mode == "review" %}
+<h2>Review Permintaan Konfirmasi Inventaris</h2>
+{% if requests %}
+<table>
+  <tr><th>Tanggal</th><th>User</th><th>Barang</th><th>ID</th><th>Status</th></tr>
+  {% for req in requests %}
+  <tr>
+    <td>{{ req.date }}</td>
+    <td>{{ req.user }}</td>
+    <td>{{ req.name }}</td>
+    <td>{{ req.item_id }}</td>
+    <td>{{ inventory[req.item_id].status if req.item_id in inventory else '-' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p><em>Tidak ada permintaan konfirmasi</em></p>
+{% endif %}
+
+{% elif mode == "history" %}
+<h2>Riwayat Barang Masuk</h2>
+{% if logs %}
+<table>
+  <tr><th>Tanggal</th><th>Nama</th><th>Jumlah</th><th>Harga</th><th>Kategori</th></tr>
+  {% for rec in logs %}
+  <tr>
+    <td>{{ rec.date }}</td>
+    <td>{{ rec.name }}</td>
+    <td>{{ rec.jumlah }}</td>
+    <td>{{ format_rupiah(rec.harga) }}</td>
+    <td>{{ kategori_list.get(rec.kategori, rec.kategori) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p><em>Belum ada riwayat barang masuk</em></p>
+{% endif %}
+
+{% elif mode == "ready" %}
+<h2>Ready Stock</h2>
+<h3>Barang Siap Jual</h3>
+{% if ready %}
+<table>
+  <tr><th>ID</th><th>Nama</th><th>Stok</th><th>Status</th></tr>
+  {% for it in ready %}
+  <tr>
+    <td>{{ it.item_id }}</td>
+    <td>{{ it.name }}</td>
+    <td>{{ it.confirmed_stock }}</td>
+    <td>{{ it.status }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p><em>Tidak ada barang siap jual</em></p>
+{% endif %}
+
+<h3>Barang Menunggu</h3>
+{% if waiting %}
+<table>
+  <tr><th>ID</th><th>Nama</th><th>Total Gudang</th></tr>
+  {% for wid, name, qty in waiting %}
+  <tr>
+    <td>{{ wid }}</td>
+    <td>{{ name }}</td>
+    <td>{{ qty }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p><em>Tidak ada barang menunggu</em></p>
+{% endif %}
+{% endif %}
+
+{% endblock %}

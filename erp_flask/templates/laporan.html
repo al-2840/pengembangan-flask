@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h2>{{ title }}</h2>
+
+{% if tipe == "transaksi" %}
+<table>
+  <tr><th>ID</th><th>Tanggal</th><th>Kasir</th><th>Detail</th><th>Total</th><th>Metode Bayar</th></tr>
+  {% for s in data %}
+  <tr>
+    <td>{{ s.id }}</td>
+    <td>{{ s.tanggal }}</td>
+    <td>{{ s.kasir }}</td>
+    <td>
+      {% for nm, q in s.items %}
+        {{ nm }} x{{ q }}<br>
+      {% endfor %}
+    </td>
+    <td>{{ s.total }}</td>
+    <td>{{ s.payment }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% elif tipe == "rental" %}
+<table>
+  <tr><th>ID</th><th>Lokomotif</th><th>Pelanggan</th><th>Hari</th><th>Total</th><th>Status</th></tr>
+  {% for r in data %}
+  <tr>
+    <td>{{ r.id }}</td>
+    <td>{{ r.lokomotif }}</td>
+    <td>{{ r.customer }}</td>
+    <td>{{ r.days }}</td>
+    <td>{{ r.total }}</td>
+    <td>{{ r.status }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% elif tipe == "karyawan" %}
+<table>
+  <tr><th>ID</th><th>Nama</th><th>Role</th><th>Alamat</th><th>Telepon</th><th>Status</th></tr>
+  {% for e in data %}
+  <tr>
+    <td>{{ e.id }}</td>
+    <td>{{ e.name }}</td>
+    <td>{{ e.role }}</td>
+    <td>{{ e.address }}</td>
+    <td>{{ e.phone }}</td>
+    <td>{{ e.status }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% elif tipe == "gudang" %}
+<table>
+  <tr><th>ID</th><th>Nama Gudang</th><th>Alamat</th><th>Total Nilai Stok</th></tr>
+  {% for g in data %}
+  <tr>
+    <td>{{ g.id }}</td>
+    <td>{{ g.name }}</td>
+    <td>{{ g.address }}</td>
+    <td>{{ g.total }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+{% endblock %} 

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<h2>Modul Penjualan</h2>
+
+{% if mode == "stock" %}
+  <h3>Stok Barang Siap Jual</h3>
+  <p><a href="{{ url_for('sales_transaction') }}">➕ Transaksi Penjualan</a></p>
+  <table>
+    <tr><th>ID</th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Status</th></tr>
+    {% for item in inventory %}
+    <tr>
+      <td>{{ item.item_id }}</td>
+      <td>{{ item.name }}</td>
+      <td>{{ item.category }}</td>
+      <td>{{ format_rupiah(item.price) }}</td>
+      <td>{{ item.confirmed_stock }}</td>
+      <td>{{ item.status }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+{% elif mode == "transaction" %}
+  <h3>Transaksi Penjualan</h3>
+  <form method="POST">
+    <label>Pilih Gudang:</label>
+    <select name="warehouse">
+      {% for wid, wh in warehouses.items() %}
+      <option value="{{ wid }}">{{ wh.name }}</option>
+      {% endfor %}
+    </select><br><br>
+
+    <h3>Pilih Barang:</h3>
+    {% for item in inventory %}
+    <div>
+      <input type="checkbox" name="items" value="{{ item.item_id }}">
+      {{ item.name }} ({{ format_rupiah(item.price) }}, stok: {{ item.confirmed_stock }})
+      Qty: <input type="number" name="qty" value="1" min="1">
+    </div>
+    {% endfor %}
+
+    <br>
+    <label>Metode Pembayaran:</label>
+    <select name="payment">
+      <option value="Cash">Cash</option>
+      <option value="Transfer">Transfer</option>
+      <option value="QRIS">QRIS</option>
+    </select><br><br>
+
+    <button type="submit">Simpan Transaksi</button>
+  </form>
+
+{% elif mode == "list" %}
+  <h3>Daftar Penjualan</h3>
+  <table>
+    <tr><th>ID</th><th>Tanggal</th><th>Kasir</th><th>Detail</th><th>Total</th><th>Bayar</th><th>Gudang</th><th>Aksi</th></tr>
+    {% for sale in sales %}
+    <tr>
+      <td>{{ sale.sale_id }}</td>
+      <td>{{ sale.date }}</td>
+      <td>{{ sale.cashier }}</td>
+      <td>
+        {% for i, q in sale.items %}
+          {{ inventory[i].name if i in inventory else i }} x{{ q }};
+        {% endfor %}
+      </td>
+      <td>{{ format_rupiah(sale.total) }}</td>
+      <td>{{ sale.payment_method }}</td>
+      <td>{{ sale.warehouse_id }}</td>
+      <td><a href="{{ url_for('sales_receipt', sale_id=sale.sale_id) }}">Nota</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+
+{% elif mode == "history" %}
+  <h3>Riwayat Penjualan Semua</h3>
+  <table>
+    <tr><th>ID</th><th>Tanggal</th><th>Kasir</th><th>Detail</th><th>Total</th><th>Bayar</th><th>Gudang</th></tr>
+    {% for sale in sales %}
+    <tr>
+      <td>{{ sale.sale_id }}</td>
+      <td>{{ sale.date }}</td>
+      <td>{{ sale.cashier }}</td>
+      <td>
+        {% for i, q in sale.items %}
+          {{ inventory[i].name if i in inventory else i }} x{{ q }};
+        {% endfor %}
+      </td>
+      <td>{{ format_rupiah(sale.total) }}</td>
+      <td>{{ sale.payment_method }}</td>
+      <td>{{ sale.warehouse_id }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+{% elif mode == "myhistory" %}
+  <h3>Riwayat Penjualan Anda</h3>
+  {% if sales %}
+  <table>
+    <tr><th>ID</th><th>Tanggal</th><th>Detail</th><th>Total</th><th>Bayar</th><th>Gudang</th></tr>
+    {% for sale in sales %}
+    <tr>
+      <td>{{ sale.sale_id }}</td>
+      <td>{{ sale.date }}</td>
+      <td>
+        {% for i, q in sale.items %}
+          {{ inventory[i].name if i in inventory else i }} x{{ q }};
+        {% endfor %}
+      </td>
+      <td>{{ format_rupiah(sale.total) }}</td>
+      <td>{{ sale.payment_method }}</td>
+      <td>{{ sale.warehouse_id }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p><em>Belum ada penjualan oleh Anda</em></p>
+  {% endif %}
+
+{% elif mode == "receipt" %}
+  <h3>Nota Penjualan</h3>
+  <p><strong>ID Transaksi:</strong> {{ sale.sale_id }}</p>
+  <p><strong>Tanggal:</strong> {{ sale.date }}</p>
+  <p><strong>Kasir:</strong> {{ sale.cashier }}</p>
+  <p><strong>Gudang:</strong> {{ sale.warehouse_id }}</p>
+  <p><strong>Metode Bayar:</strong> {{ sale.payment_method }}</p>
+
+  <h3>Detail Barang:</h3>
+  <table>
+    <tr><th>ID Barang</th><th>Nama Barang</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr>
+    {% for i, q in sale.items %}
+      {% set item = inventory[i] %}
+      <tr>
+        <td>{{ i }}</td>
+        <td>{{ item.name if item else i }}</td>
+        <td>{{ q }}</td>
+        <td>{{ format_rupiah(item.price) if item else '-' }}</td>
+        <td>{{ format_rupiah(item.price * q) if item else '-' }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+  <p><strong>Total:</strong> {{ format_rupiah(sale.total) }}</p>
+  <p>=== Terima kasih telah berbelanja di PT.INTEGRA ===</p>
+  {% endif %}
+
+{% elif mode == "logs" %}
+<h3>Log Penjualan</h3>
+{% if logs %}
+<table>
+  <tr><th>Tanggal</th><th>Kasir</th><th>Items</th><th>Total</th><th>Metode</th></tr>
+  {% for rec in logs %}
+  <tr>
+    <td>{{ rec.date }}</td>
+    <td>{{ rec.cashier }}</td>
+    <td>
+      {% for i, q in rec.items %}
+        {{ inventory[i].name if i in inventory else i }} x{{ q }};
+      {% endfor %}
+    </td>
+    <td>{{ format_rupiah(rec.total) }}</td>
+    <td>{{ rec.payment_method }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p><em>Belum ada log penjualan</em></p>
+{% endif %}
+
+{% endblock %}

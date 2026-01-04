@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ERP Mini System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>ERP Mini INTEGRA (Pengembangan)</h1>
+        <button id="themeToggle">🌙/☀️</button>
+        <button id="menuToggle">☰</button>
+        <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+        <nav id="sidebarMenu">
+            <ul>
+                <!-- Dashboard -->
+                <li><a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+                    <ul>
+                        <li><a href="{{ url_for('dashboard_summary') }}">📊 Ringkasan</a></li>
+                        <li><a href="{{ url_for('dashboard_admin') }}">🛠 Admin</a></li>
+                        <li><a href="{{ url_for('dashboard_kasir') }}">💰 Kasir</a></li>
+                        <li><a href="{{ url_for('dashboard_service') }}">🚂 Service</a></li>
+                        <li><a href="{{ url_for('dashboard_rental') }}">🚆 Rental</a></li>
+                        <li><a href="{{ url_for('dashboard_dapur') }}">🍽 Dapur</a></li>
+                        <li><a href="{{ url_for('dashboard_gudang') }}">📦 Gudang</a></li>
+                        <li><a href="{{ url_for('dashboard_top') }}">⭐ Top</a></li>
+                    </ul>
+                </li>
+
+                <!-- Sales -->
+                <li>Sales ▾
+                    <ul>
+                        <li><a href="{{ url_for('sales_stock') }}">📦 Stok Sales</a></li>
+                        <li><a href="{{ url_for('sales_transaction') }}">🛒 Transaksi Sales</a></li>
+                        <li><a href="{{ url_for('sales_list') }}">📑 Daftar Sales</a></li>
+                        <li><a href="{{ url_for('sales_history') }}">📜 Riwayat Sales</a></li>
+                        <li><a href="{{ url_for('sales_myhistory') }}">👤 Riwayat Saya</a></li>
+                    </ul>
+                </li>
+
+                <!-- Food -->
+                <li>Food ▾
+                    <ul>
+                        <li><a href="{{ url_for('food_menu') }}">🍽️ Menu Makanan</a></li>
+                        <li><a href="{{ url_for('food_order') }}">🧾 Pesan Makanan</a></li>
+                        <li><a href="{{ url_for('food_orders_history') }}">📜 Riwayat Pesanan</a></li>
+                    </ul>
+                </li>
+
+                <!-- Employee -->
+                <li>Employee ▾
+                    <ul>
+                        <li><a href="{{ url_for('employee_list') }}">👥 Daftar Karyawan</a></li>
+                        <li><a href="{{ url_for('employee_add') }}">➕ Tambah Karyawan</a></li>
+                    </ul>
+                </li>
+
+                <!-- Account -->
+                <li>Account ▾
+                    <ul>
+                        <li><a href="{{ url_for('account_list') }}">📋 Daftar Akun</a></li>
+                        <li><a href="{{ url_for('account_add') }}">➕ Tambah Akun</a></li>
+                        <li><a href="{{ url_for('account_search') }}">🔍 Cari Akun</a></li>
+                    </ul>
+                </li>
+
+                <!-- Service -->
+                <li>Service ▾
+                    <ul>
+                        <li><a href="{{ url_for('service_inventory') }}">🔧 Inventaris Service</a></li>
+                        <li><a href="{{ url_for('service_waiting') }}">⏳ Waiting Service</a></li>
+                        <li><a href="{{ url_for('service_notifications') }}">📢 Notifikasi Service</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+        <div id="overlay"></div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 ERP Demo</p>
+    </footer>
+
+    <!-- Script toggle dark/light mode + ikon berubah + menu responsive -->
+    <script>
+    const toggleBtn   = document.getElementById("themeToggle");
+    const menuBtn     = document.getElementById("menuToggle");
+    const sidebarMenu = document.getElementById("sidebarMenu");
+    const overlay     = document.getElementById("overlay");
+
+    // cek preferensi tema tersimpan
+    if (localStorage.getItem("theme") === "light") {
+        document.body.classList.add("light");
+        toggleBtn.textContent = "☀️";
+    } else {
+        toggleBtn.textContent = "🌙";
+    }
+
+    // toggle tema
+    toggleBtn.addEventListener("click", () => {
+        document.body.classList.toggle("light");
+        if (document.body.classList.contains("light")) {
+        localStorage.setItem("theme", "light");
+        toggleBtn.textContent = "☀️";
+        } else {
+        localStorage.setItem("theme", "dark");
+        toggleBtn.textContent = "🌙";
+        }
+    });
+
+    // toggle sidebar + overlay di mobile
+    menuBtn.addEventListener("click", () => {
+        sidebarMenu.classList.toggle("active");
+        overlay.classList.toggle("active");
+    });
+
+    // klik overlay untuk menutup menu
+    overlay.addEventListener("click", () => {
+        sidebarMenu.classList.remove("active");
+        overlay.classList.remove("active");
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Food{% endblock %}
+{% block content %}
+<h2>Modul Makanan</h2>
+
+{% if mode == "menu" %}
+  <h3>Menu Makanan</h3>
+  <p><a href="{{ url_for('food_order') }}">🧾 Pesan Makanan</a></p>
+  <table>
+    <tr><th>ID</th><th>Nama</th><th>Harga</th><th>Stok</th></tr>
+    {% for mid, m in menu.items() %}
+    <tr>
+      <td>{{ mid }}</td>
+      <td>{{ m.name }}</td>
+      <td>{{ m.price }}</td>
+      <td>{{ m.stock }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+{% elif mode == "order" %}
+  <h3>Pesan Makanan</h3>
+  <form method="POST">
+    <label>Customer:</label><input name="customer" required><br>
+    <label>Meja:</label><input name="table" required><br>
+    <h3>Pilih Menu:</h3>
+    {% for mid, m in menu.items() %}
+    <div>
+      <input type="checkbox" name="mid" value="{{ mid }}">
+      {{ m.name }} ({{ m.price }}) stok: {{ m.stock }}
+      <input type="number" name="qty" value="1" min="1">
+    </div>
+    {% endfor %}
+    <button type="submit">Proses Pesanan</button>
+  </form>
+
+{% elif mode == "receipt" %}
+  <h3>Nota Makanan</h3>
+  <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+  <p><strong>Meja:</strong> {{ order.table_number }}</p>
+  <p><strong>Waiter:</strong> {{ order.waiter }}</p>
+  <p><strong>Tanggal Pesan:</strong> {{ order.date }}</p>
+  <table>
+    <tr><th>Menu</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr>
+    {% for mid, qty in order.items %}
+      {% set item = menu.get(mid) %}
+      <tr>
+        <td>{{ item.name if item else mid }}</td>
+        <td>{{ qty }}</td>
+        <td>{{ item.price if item else '-' }}</td>
+        <td>{{ item.price * qty if item else '-' }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+  <p><strong>Total Biaya:</strong> {{ order.total }}</p>
+
+{% elif mode == "history" %}
+  <h3>Riwayat Pesanan Makanan</h3>
+  {% if orders %}
+  <table>
+    <tr><th>No</th><th>Tanggal</th><th>Waiter</th><th>Customer</th><th>Meja</th><th>Detail</th><th>Total</th></tr>
+    {% for o in orders %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ o.date }}</td>
+      <td>{{ o.waiter }}</td>
+      <td>{{ o.customer_name }}</td>
+      <td>{{ o.table_number }}</td>
+      <td>
+        {% for mid, qty in o.items %}
+          {{ menu[mid].name if mid in menu else mid }} x{{ qty }};
+        {% endfor %}
+      </td>
+      <td>{{ o.total }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p><em>Belum ada pesanan makanan</em></p>
+  {% endif %}
+{% endif %}
+
+{% endblock %}

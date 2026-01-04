@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Akun{% endblock %}
+
+{% block content %}
+
+  <h2>Modul Akun</h2>
+    <nav>
+      <a href="{{ url_for('account_list') }}">📋 Daftar Akun</a> |
+      <a href="{{ url_for('account_add') }}">➕ Tambah Akun</a> |
+      <a href="{{ url_for('account_search') }}">🔍 Cari Akun</a>
+    </nav>
+      <hr>
+
+{% if mode == "list" %}
+  <h3>Daftar Akun</h3>
+    <table>
+      <tr><th>Username</th><th>Role</th><th>Status</th><th>Karyawan</th><th>Last Login</th></tr>
+      {% for uname, acc in users.items() %}
+      <tr>
+        <td>{{ uname }}</td>
+        <td>{{ acc.role }}</td>
+        <td>{{ acc.status }}</td>
+        <td>
+          {% if acc.employee_id and acc.employee_id in employees %}
+            {{ employees[acc.employee_id].name }}
+          {% else %}-{% endif %}
+        </td>
+        <td>{{ acc.last_login }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+{% elif mode == "add" %}
+  <h3>Tambah Akun Baru</h3>
+    <form method="POST">
+      <label>Username:</label><input type="text" name="username" required><br>
+      <label>Password:</label><input type="text" name="password" required><br>
+      <label>Role:</label>
+        <select name="role">
+          {% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+        </select><br>
+          <label>Karyawan:</label>
+      <select name="employee">
+        {% for eid, emp in employees.items() %}
+          <option value="{{ eid }}">{{ emp.name }}</option>
+        {% endfor %}
+      </select><br>
+      <button type="submit">Tambah</button>
+    </form>
+
+{% elif mode == "search" %}
+  <h3>Pencarian Akun</h3>
+  <form method="POST">
+    <input type="text" name="keyword" placeholder="Masukkan username atau role">
+    <button type="submit">Cari</button>
+  </form>
+  {% if results %}
+  <h4>Hasil Pencarian:</h4>
+  <table>
+    <tr><th>Username</th><th>Role</th><th>Status</th></tr>
+    {% for u, acc in results.items() %}
+    <tr><td>{{ u }}</td><td>{{ acc.role }}</td><td>{{ acc.status }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+{% endif %}
+
+{% endblock %}
